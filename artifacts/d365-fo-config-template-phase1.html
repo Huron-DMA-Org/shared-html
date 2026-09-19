@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>D365 F&O Config Template — Phase 1</title>
+<style>
+  :root {
+    --ink:#1a1a1a; --muted:#6b7280; --border:#e5e7eb; --bg:#fafafa; --panel:#fff;
+    --accent:#2b3a67; --accent-soft:#eef1f8; --ok:#1f9d55;
+    --warn-bg:#fff4e5; --warn-border:#f0b429; --warn-text:#7a4a00;
+    --block-bg:#fdecec; --block-border:#e6a1a1; --block-text:#8a2a2a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  .shell { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .subtitle { color:var(--muted); font-size:13px; margin:0 0 28px; }
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px 22px; margin-bottom:18px; }
+  .panel h2 { font-size:14px; margin:0 0 6px; display:flex; align-items:center; justify-content:space-between; }
+  .panel .desc { font-size:11.5px; color:var(--muted); margin:0 0 14px; }
+  .tag { font-size:10px; font-weight:500; color:var(--muted); background:var(--accent-soft); padding:2px 8px; border-radius:100px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:11px; color:var(--muted); font-weight:500; padding:0 8px 6px; border-bottom:1px solid var(--border); }
+  td { padding:6px 8px; border-bottom:1px solid var(--border); }
+  input, select { width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; font-size:13px; color:var(--ink); background:#fff; }
+  input:disabled, input[readonly] { background:#f5f6f8; color:var(--muted); }
+  .row { display:flex; gap:12px; align-items:flex-end; margin-bottom:10px; }
+  .row .field { flex:1; display:flex; flex-direction:column; gap:4px; }
+  .field label { font-size:12px; color:var(--muted); }
+  .hint { font-size:11px; color:#9aa1ab; margin-top:4px; }
+  .dims { display:flex; gap:16px; margin:8px 0 14px; }
+  .dims label { display:flex; align-items:center; gap:6px; font-size:13px; }
+  .rule-note { font-size:12px; background:var(--accent-soft); color:var(--accent); padding:8px 10px; border-radius:6px; margin-top:8px; }
+  .generate-bar { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+  .btn-secondary, .btn-primary, .btn-blocked {
+    padding:10px 18px; border-radius:7px; font-size:13px; cursor:pointer; border:1px solid var(--border);
+  }
+  .btn-secondary { background:#fff; color:var(--muted); }
+  .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btn-blocked { background:var(--block-bg); color:var(--block-text); border-color:var(--block-border); cursor:not-allowed; }
+  .blocked-note {
+    margin-top:10px; padding:10px 12px; background:var(--block-bg); border:1px solid var(--block-border);
+    border-radius:8px; font-size:12.5px; color:var(--block-text); display:none;
+  }
+  .blocked-note.show { display:block; }
+  pre { background:#0f172a; color:#d1e7ff; padding:14px; border-radius:8px; font-size:12px; overflow:auto; max-height:320px; display:none; }
+  pre.show { display:block; }
+  .note { font-size:11.5px; color:var(--muted); margin-top:24px; padding-top:14px; border-top:1px dashed var(--border); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <h1>D365 F&O config template — Phase 1</h1>
+  <p class="subtitle">Plain-structured input for the locked demo scope. Built fresh per brief — not an extension of the concept sketch.</p>
+
+  <div class="panel">
+    <h2>Chart of accounts <span class="tag">locked ranges</span></h2>
+    <p class="desc">Lean design, one legal entity. Only genuinely distinct categories get a range — variation is handled by dimensions, not more accounts.</p>
+    <table>
+      <tr><th>Range start</th><th>Range end</th><th>Category</th></tr>
+      <tr><td><input value="1000"></td><td><input value="1099"></td><td><input value="Assets"></td></tr>
+      <tr><td><input value="2000"></td><td><input value="2099"></td><td><input value="Liabilities"></td></tr>
+      <tr><td><input value="3000"></td><td><input value="3099"></td><td><input value="Equity"></td></tr>
+      <tr><td><input value="4000"></td><td><input value="4099"></td><td><input value="Revenue"></td></tr>
+      <tr><td><input value="5000"></td><td><input value="5099"></td><td><input value="Cost of goods sold"></td></tr>
+      <tr><td><input value="6000"></td><td><input value="6099"></td><td><input value="Operating expenses"></td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Financial dimensions <span class="tag">3 max</span></h2>
+    <p class="desc">Account structure rule below decides which dimensions each range requires. Example posted string: <code>6100-Sales-022</code>.</p>
+    <div class="dims">
+      <label><input type="checkbox" checked disabled> Department</label>
+      <label><input type="checkbox" checked disabled> Cost Center</label>
+      <label><input type="checkbox" id="projectDim" checked> Project (optional)</label>
+    </div>
+    <table>
+      <tr><th>Range</th><th>Required dimensions</th></tr>
+      <tr><td><input value="6000-6099 (Opex)" readonly></td><td><input value="Department, Cost Center"></td></tr>
+      <tr><td><input value="4000-4099 (Revenue)" readonly></td><td><input value="Department"></td></tr>
+      <tr><td><input value="All other ranges" readonly></td><td><input value="None required (Project optional everywhere)"></td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Number sequences <span class="tag">5 references</span></h2>
+    <p class="desc">All noncontinuous by default. Scope: Company (single legal entity for this demo). Start above 1.</p>
+    <table>
+      <tr><th>Reference</th><th>Format</th><th>Start value</th><th>Continuous?</th></tr>
+      <tr><td><input value="Vendor invoice" readonly></td><td><input value="VI-000001"></td><td><input value="100000"></td><td><input value="No" readonly></td></tr>
+      <tr><td><input value="Customer invoice" readonly></td><td><input value="CI-000001"></td><td><input value="100000"></td><td><input value="No" readonly></td></tr>
+      <tr><td><input value="Journal voucher" readonly></td><td><input value="JV-000001"></td><td><input value="100000"></td><td><input value="No" readonly></td></tr>
+      <tr><td><input value="Purchase order" readonly></td><td><input value="PO-000001"></td><td><input value="100000"></td><td><input value="No" readonly></td></tr>
+      <tr><td><input value="Sales order" readonly></td><td><input value="SO-000001"></td><td><input value="100000"></td><td><input value="No" readonly></td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Workflow <span class="tag">1 document — Purchase requisition</span></h2>
+    <p class="desc">Intentionally minimal — proving AI turns a plain-language rule into correct config, not a realistic approval matrix.</p>
+    <div class="row">
+      <div class="field">
+        <label>Auto-approve threshold (below this, no approval needed)</label>
+        <input id="threshold" value="5000">
+      </div>
+      <div class="field">
+        <label>At/above threshold</label>
+        <input value="Single approver: requester's manager" readonly>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Escalation</label>
+        <input value="None (no multi-step escalation)" readonly>
+      </div>
+      <div class="field">
+        <label>Disallow approval by submitter</label>
+        <input value="Yes (fixed)" readonly>
+      </div>
+    </div>
+    <div class="rule-note">Fixed prerequisite: workflow infrastructure batch jobs must be running in the target environment before this imports cleanly.</div>
+  </div>
+
+  <div class="generate-bar">
+    <button class="btn-secondary" onclick="previewConfig()">Preview config JSON</button>
+    <button class="btn-blocked" onclick="showBlocked()">Generate DMF package</button>
+  </div>
+  <div class="blocked-note" id="blockedNote">
+    ⚠ Blocked: DMF package generation needs a real <code>Manifest.xml</code> / <code>PackageHeader.xml</code> template, obtained by running a one-time Data Export project against an actual F&O environment for these four entity groups. No F&O environment exists yet (LCS project not created). This button will be wired up once that template is in hand — it will not fabricate a package without it.
+  </div>
+  <pre id="jsonPreview"></pre>
+
+  <p class="note">
+    Phase 1 scope only — no Phase 2 fields (multi-entity, SoD checks, localization/tax, escalation tiers) included, even as stubs, per brief.
+    Output target: a native Data Management Framework config/data package, importable into any target F&O environment — not a custom runtime.
+  </p>
+</div>
+
+<script>
+  function buildConfig() {
+    const coaRows = Array.from(document.querySelectorAll('.panel:nth-of-type(1) tbody tr, .panel:nth-of-type(1) tr')).slice(1).map(tr => {
+      const inputs = tr.querySelectorAll('input');
+      return inputs.length === 3 ? { start: inputs[0].value, end: inputs[1].value, category: inputs[2].value } : null;
+    }).filter(Boolean);
+
+    const threshold = document.getElementById('threshold').value;
+    const projectOptional = document.getElementById('projectDim').checked;
+
+    return {
+      chartOfAccounts: coaRows,
+      financialDimensions: {
+        required: ["Department", "Cost Center"],
+        optional: projectOptional ? ["Project"] : []
+      },
+      accountStructureRule: [
+        { range: "6000-6099", requires: ["Department", "Cost Center"] },
+        { range: "4000-4099", requires: ["Department"] },
+        { range: "all others", requires: [] }
+      ],
+      numberSequences: [
+        { reference: "Vendor invoice", format: "VI-000001", scope: "Company", continuous: false, start: 100000 },
+        { reference: "Customer invoice", format: "CI-000001", scope: "Company", continuous: false, start: 100000 },
+        { reference: "Journal voucher", format: "JV-000001", scope: "Company", continuous: false, start: 100000 },
+        { reference: "Purchase order", format: "PO-000001", scope: "Company", continuous: false, start: 100000 },
+        { reference: "Sales order", format: "SO-000001", scope: "Company", continuous: false, start: 100000 }
+      ],
+      workflow: {
+        document: "Purchase requisition",
+        autoApproveBelow: Number(threshold),
+        approverAtOrAbove: "Requester's manager (single, no escalation)",
+        disallowApprovalBySubmitter: true,
+        requiresBatchJobsRunning: true
+      }
+    };
+  }
+
+  function previewConfig() {
+    const pre = document.getElementById('jsonPreview');
+    pre.textContent = JSON.stringify(buildConfig(), null, 2);
+    pre.classList.add('show');
+  }
+
+  function showBlocked() {
+    document.getElementById('blockedNote').classList.add('show');
+  }
+</script>
+</body>
+</html>
